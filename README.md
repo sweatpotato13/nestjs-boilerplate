@@ -81,7 +81,7 @@ On Node.js 26, install Corepack with `npm install -g corepack`, then run `corepa
 Node.js 22 and 24 include Corepack. Run `corepack enable` on those versions.
 
 CI builds, typechecks, and tests the latest patched release of each supported major version.
-Lint and Swagger checks run once on Node.js 26.
+Lint runs once on Node.js 26.
 CI runs for pull requests, pushes to `master`, and manual dispatches.
 New commits cancel older runs for the same pull request or branch.
 Docker defaults to Node.js 26.12.1. Use `docker build --build-arg NODE_VERSION=24.22.1 .`
@@ -116,6 +116,46 @@ to build with a supported Node.js 24 release.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
+## API documentation
+
+Start the app and open `http://localhost:8000/api-doc` for the
+[Scalar](https://scalar.com) API reference. The raw OpenAPI document is at
+`/api-doc-json`; generate clients from it with any OpenAPI generator, such as
+`openapi-generator` or `orval`. `API_DOCS_ENABLED=true` or `false`
+turns both routes on or off; when it is unset or empty they are served unless
+`NODE_ENV=production`. Any other value stops the app at startup.
+
+The document is built at startup by the `@nestjs/swagger` CLI plugin, which
+reads JSDoc in controllers and `*.dto.ts` files. Write controller docs like this:
+
+```ts
+@ApiTags("user")
+@ApiBearerAuth()
+@Controller("users")
+export class UserController {
+    /**
+     * Get user by ID.
+     * @remarks Longer description shown under the summary.
+     * @param id - The ID of the user.
+     * @throws {400} No user has this ID.
+     * @throws {401} The bearer access token is missing or invalid.
+     */
+    @Get(":id")
+    getUserById(@Param("id") id: string) {}
+}
+```
+
+- The first paragraph is the summary and `@remarks` is the description.
+- `@param` documents `@Param()` and `@Query()` arguments by variable name;
+  document request bodies with comments on DTO properties (`@example` sets an
+  example value).
+- `@throws {status}` adds an error response; `@deprecated` marks the route.
+- `@returns` is not read: the success response comes from the return type.
+  For generic return types such as `BaseResponseDto<undefined>`, add
+  `@ApiOkResponse({ type: BaseResponseDto })` (or `@ApiCreatedResponse`).
+- Use `@ApiTags` and `@ApiBearerAuth` for grouping and auth, and
+  `@ApiExcludeEndpoint` to hide a route.
+
 <!-- CONTRIBUTING -->
 
 ## API authentication and compatibility
@@ -132,11 +172,11 @@ that include cookies, set explicit comma-separated origins, for example
 Do not include `*` in that list: a wildcard disables credentials.
 
 Clients using the previous public user lookups must now send a Bearer access
-token and query their own user. Regenerate clients from `public/swagger.json`:
+token and query their own user. Regenerate clients from `/api-doc-json`:
 it documents HTTP Bearer authentication and the restricted user response.
 The earlier Swagger refresh also corrected base responses from `result` to
 `message`; clients generated from the old schema need to use `message` for
-profile updates and deletions. Run `pnpm swagger` and `pnpm sdk` after API changes.
+profile updates and deletions.
 
 ## Login uniqueness migration
 
