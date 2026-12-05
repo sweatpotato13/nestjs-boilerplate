@@ -1,12 +1,14 @@
+import { ApiSchema } from "@nestjs/swagger";
 import { IsNotEmpty, IsString } from "class-validator";
 
-/**
- * Represents the data transfer object for the profile body.
- */
+@ApiSchema({
+    description:
+        "Profile fields to update. Only the authenticated user's own profile can be changed."
+})
 export class ProfileBodyDto {
     /**
-     * The name of the profile.
-     * @remarks This field is required and must be a string.
+     * Display name of the user. Must be a non-empty string; it replaces the current name as sent.
+     * @example "Alice"
      */
     @IsString({ message: "name must be a string" })
     @IsNotEmpty()

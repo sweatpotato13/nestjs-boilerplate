@@ -146,9 +146,29 @@ export class UserController {
 ```
 
 - The first paragraph is the summary and `@remarks` is the description.
-- `@param` documents `@Param()` and `@Query()` arguments by variable name;
-  document request bodies with comments on DTO properties (`@example` sets an
-  example value).
+- `@param` documents `@Param()` and `@Query()` arguments by variable name.
+  Request bodies and responses are documented in their `*.dto.ts` classes:
+
+    ```ts
+    @ApiSchema({ description: "Profile fields to update." })
+    export class ProfileBodyDto {
+        /**
+         * Display name of the user. Must be a non-empty string.
+         * @example "Alice"
+         */
+        @IsString()
+        @IsNotEmpty()
+        readonly name!: string;
+    }
+    ```
+
+    - The property comment text is the field description; `@example` fills
+      the request example. `@remarks` on properties and JSDoc on the class
+      are not read, so use `@ApiSchema({ description })` for the class.
+    - `@MinLength`, `@MaxLength`, `@Length`, `@Min`, `@Max`, `@IsIn`,
+      `@Matches`, `@IsEmail`, `@IsUUID`, `@IsUrl` and similar validators
+      are added to the schema as constraints.
+
 - `@throws {status}` adds an error response; `@deprecated` marks the route.
 - `@returns` is not read: the success response comes from the return type.
   For generic return types such as `BaseResponseDto<undefined>`, add

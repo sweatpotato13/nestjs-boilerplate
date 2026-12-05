@@ -36,7 +36,7 @@
 ## Conventions
 
 - Write new code and documentation comments in English; existing Cursor rules require English comments and API documentation.
-- Controller methods use JSDoc read by the Swagger plugin: first paragraph as summary, `@remarks`, `@param` for path/query arguments, `@throws {status}`, `@deprecated`. `@returns` is not read. Use `@ApiTags` on controllers, `@ApiBearerAuth()` on authenticated ones, and `@ApiExcludeEndpoint()` to hide routes. Document bodies and responses with JSDoc on `*.dto.ts` properties.
+- Controller methods use JSDoc read by the Swagger plugin: first paragraph as summary, `@remarks`, `@param` for path/query arguments, `@throws {status}`, `@deprecated`. `@returns` is not read. Use `@ApiTags` on controllers, `@ApiBearerAuth()` on authenticated ones, and `@ApiExcludeEndpoint()` to hide routes. Document bodies and responses in `*.dto.ts` files: property JSDoc text and `@example` (property `@remarks` is not read) and `@ApiSchema({ description })` on the class (class JSDoc is not read).
 - DTO responses usually expose a static `of(...)` factory and use `class-validator` decorators; prefer returning DTOs over raw Prisma entities from handlers.
 - Use custom HTTP exceptions from `src/shared/models/error/http.error.ts` for application errors; these log through the shared Winston logger.
 - Keep `.env` local and ignored; update `.env.example` when adding required environment variables.
