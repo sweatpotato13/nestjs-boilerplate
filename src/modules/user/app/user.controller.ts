@@ -11,6 +11,12 @@ import {
     Query,
     UseGuards
 } from "@nestjs/common";
+import {
+    ApiBearerAuth,
+    ApiCreatedResponse,
+    ApiOkResponse,
+    ApiTags
+} from "@nestjs/swagger";
 import { GetUserId } from "@src/common/decorator/get-user-id.decorator";
 import { AuthGuard } from "@src/common/guard/auth.guard";
 import { BaseResponseDto } from "@src/shared/dtos";
@@ -18,6 +24,8 @@ import { BaseResponseDto } from "@src/shared/dtos";
 import { GetUserResponseDto, ProfileBodyDto } from "../domain/dtos";
 import { UserService } from "./user.service";
 
+@ApiTags("user")
+@ApiBearerAuth()
 @Controller("users")
 @UseGuards(AuthGuard)
 export class UserController {
@@ -25,12 +33,9 @@ export class UserController {
 
     /**
      * Get user by email.
-     * @query email - The email of the user.
-     * @returns A Promise that resolves to the user with the specified email.
-     * @throws Throws an error if an error occurs while retrieving the user.
-     *
-     * @security bearer
-     * @tag user
+     * @param email - The email of the user.
+     * @throws {400} The email is missing or no user has it.
+     * @throws {401} The bearer access token is missing or invalid.
      */
     @Get()
     @HttpCode(HttpStatus.OK)
@@ -45,11 +50,8 @@ export class UserController {
     /**
      * Get user by ID.
      * @param id - The ID of the user.
-     * @returns A Promise that resolves to the user with the specified ID.
-     * @throws Throws an error if an error occurs while retrieving the user.
-     *
-     * @security bearer
-     * @tag user
+     * @throws {400} No user has this ID.
+     * @throws {401} The bearer access token is missing or invalid.
      */
     @Get(":id")
     @HttpCode(HttpStatus.OK)
@@ -63,16 +65,11 @@ export class UserController {
 
     /**
      * Update user profile.
-     * @security bearer
-     * @param id - The ID of the user.
-     * @param userId - The ID of the authenticated user.
-     * @param profile - The updated profile data.
-     * @returns A Promise that resolves to the updated user profile.
-     * @throws Throws an error if an error occurs while updating the user profile.
-     *
-     * @security bearer
-     * @tag user
+     * @param id - The ID of the user; must be the authenticated user.
+     * @throws {400} The ID is not the authenticated user, or the user does not exist.
+     * @throws {401} The bearer access token is missing or invalid.
      */
+    @ApiCreatedResponse({ type: BaseResponseDto })
     @Put(":id")
     @HttpCode(HttpStatus.CREATED)
     async updateUserProfile(
@@ -90,15 +87,11 @@ export class UserController {
 
     /**
      * Delete user.
-     * @security bearer
-     * @param id - The ID of the user to delete.
-     * @param userId - The ID of the authenticated user.
-     * @returns A Promise that resolves to the result of the delete operation.
-     * @throws Throws an error if an error occurs while deleting the user.
-     *
-     * @security bearer
-     * @tag user
+     * @param id - The ID of the user to delete; must be the authenticated user.
+     * @throws {400} The ID is not the authenticated user, or the user does not exist.
+     * @throws {401} The bearer access token is missing or invalid.
      */
+    @ApiOkResponse({ type: BaseResponseDto })
     @Delete(":id")
     @HttpCode(HttpStatus.OK)
     async deleteUser(

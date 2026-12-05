@@ -23,7 +23,6 @@ ENV NODE_ENV=production
 COPY --from=builder /app/package.json ./
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/public ./public
 COPY --from=builder /app/tsconfig.json /app/tsconfig-paths-bootstrap.js ./
 # Winston writes to ./logs
 RUN mkdir logs && chown node:node logs

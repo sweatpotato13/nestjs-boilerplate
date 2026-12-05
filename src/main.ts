@@ -4,11 +4,13 @@ import { HttpStatus, ValidationPipe } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { NestExpressApplication } from "@nestjs/platform-express";
-import { OpenAPIObject, SwaggerModule } from "@nestjs/swagger";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { apiReference } from "@scalar/nestjs-api-reference";
 import { json } from "body-parser";
 import rTracer from "cls-rtracer";
+import { randomBytes } from "crypto";
+import { NextFunction, Request, Response } from "express";
 import rateLimit from "express-rate-limit";
-import fs from "fs";
 import helmet from "helmet";
 import morgan from "morgan";
 
@@ -19,6 +21,10 @@ import { TimeoutInterceptor } from "./common/interceptors/timeout.interceptor";
 import { createCorsOptions } from "./config/cors";
 import { KafkaConfigService } from "./config/modules/kafka/kafka.config.service";
 import { errorStream, logger } from "./config/modules/winston";
+
+// Pinned so a Scalar release cannot change the docs page unannounced
+const SCALAR_CDN =
+    "https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.87.0/dist/browser/standalone.js";
 
 async function bootstrap() {
     try {
@@ -55,11 +61,45 @@ async function bootstrap() {
             );
         }
 
-        // Swagger
-        const swagger = JSON.parse(
-            fs.readFileSync(__dirname + "/../public/swagger.json", "utf8")
-        );
-        SwaggerModule.setup("api-doc", app, swagger as OpenAPIObject);
+        // API docs: OpenAPI JSON at /api-doc-json, Scalar at /api-doc
+        if (config.apiDocsEnabled) {
+            const document = SwaggerModule.createDocument(
+                app,
+                new DocumentBuilder()
+                    .setTitle(config.appTitle)
+                    .setDescription(config.appDescription)
+                    .addBearerAuth()
+                    .build()
+            );
+            SwaggerModule.setup("api-doc", app, document, {
+                ui: false,
+                raw: ["json"]
+            });
+            app.use(
+                "/api-doc",
+                (_req: Request, res: Response, next: NextFunction) => {
+                    res.locals.cspNonce = randomBytes(16).toString("base64");
+                    next();
+                },
+                // Overrides the global CSP only here so Scalar's nonced scripts can run
+                helmet.contentSecurityPolicy({
+                    directives: {
+                        scriptSrc: [
+                            "'self'",
+                            (_req, res) =>
+                                `'nonce-${(res as Response).locals.cspNonce}'`
+                        ]
+                    }
+                }),
+                (req: Request, res: Response) =>
+                    apiReference({
+                        url: "/api-doc-json",
+                        cdn: SCALAR_CDN,
+                        nonce: res.locals.cspNonce,
+                        pageTitle: config.appTitle
+                    })(req, res)
+            );
+        }
 
         app.enableCors(createCorsOptions(config.corsOrigins));
 

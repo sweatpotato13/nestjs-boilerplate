@@ -1,8 +1,10 @@
 import { Controller, Get, HttpCode, HttpStatus, Inject } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { BaseResponseDto } from "@src/shared/dtos";
 
 import { TemplateService } from "./template.service";
 
+@ApiTags("template")
 @Controller("template")
 export class TemplateController {
     constructor(
@@ -10,10 +12,7 @@ export class TemplateController {
     ) {}
 
     /**
-     * Hello world example route
-     * @returns {BaseResponseDto} Result of health check
-     *
-     * @tag template
+     * Hello world example route.
      */
     @Get()
     @HttpCode(HttpStatus.OK)
