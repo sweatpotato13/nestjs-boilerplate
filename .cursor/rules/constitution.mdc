@@ -53,16 +53,14 @@ The Command Query Responsibility Segregation (CQRS) pattern MUST be maintained:
 
 ### IV. API Documentation
 
-All API endpoints MUST be documented for automatic Swagger generation via Nestia:
+All API endpoints MUST be documented for the OpenAPI document generated at startup by the `@nestjs/swagger` CLI plugin:
 
 - Controller methods MUST include JSDoc comments with:
-  - `@summary` - Brief description of the endpoint
-  - `@param` - Parameter descriptions with types
-  - `@returns` - Return type and description
-  - `@tag` - API grouping tag
+  - A first paragraph used as the summary (`@remarks` for a longer description)
+  - `@param` - Descriptions of `@Param()` and `@Query()` arguments
+  - `@throws {status}` - Each error response
+- Controllers MUST use `@ApiTags`, and authenticated controllers `@ApiBearerAuth()`
 - Request/Response DTOs MUST have JSDoc descriptions for all properties
-- Error responses MUST be documented using appropriate decorators
-- Swagger documentation MUST be regenerated when API changes occur (`pnpm swagger`)
 - API versioning MUST be reflected in documentation
 
 **Rationale**: Comprehensive API documentation enables seamless frontend integration, improves developer experience, and serves as a contract between services.
@@ -91,7 +89,7 @@ This project is built on the following technology stack that MUST be maintained:
 | Language | TypeScript | Strict mode enabled |
 | Database | PostgreSQL + Prisma ORM | Schema migrations required |
 | Testing | Jest | Unit + Integration |
-| Documentation | Nestia + Swagger | Auto-generated |
+| Documentation | @nestjs/swagger + Scalar | Generated at startup |
 | Package Manager | pnpm | Lockfile committed |
 | Architecture | CQRS | @nestjs/cqrs |
 
@@ -117,7 +115,6 @@ This project is built on the following technology stack that MUST be maintained:
 1. **Pre-commit**: Linting, formatting, Prisma schema validation
 2. **CI Pipeline**: Full test suite execution
 3. **Pre-merge**: Code review approval, all checks passing
-4. **Post-merge**: Swagger documentation regeneration if needed
 
 ### Branching Strategy
 
@@ -150,4 +147,4 @@ This Constitution is the authoritative source for development standards in this 
 - New team members MUST read this document during onboarding
 - Deviations MUST be documented with explicit justification
 
-**Version**: 1.0.0 | **Ratified**: 2025-01-05 | **Last Amended**: 2025-01-05
+**Version**: 1.1.0 | **Ratified**: 2025-01-05 | **Last Amended**: 2026-12-05

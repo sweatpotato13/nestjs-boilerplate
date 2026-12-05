@@ -1,8 +1,9 @@
+import { ApiSchema } from "@nestjs/swagger";
 import { IsOptional, IsString } from "class-validator";
 
-/**
- * Generic Base Response DTO
- */
+@ApiSchema({
+    description: "Common response envelope for operations without a typed body."
+})
 export class BaseResponseDto<T> {
     /**
      * Data object returned by the operation.
@@ -11,7 +12,8 @@ export class BaseResponseDto<T> {
     readonly data?: T;
 
     /**
-     * Message for additional context or error information.
+     * Message for additional context or error information; `OK` on success.
+     * @example "OK"
      */
     @IsOptional()
     @IsString({ message: "message must be a string" })
