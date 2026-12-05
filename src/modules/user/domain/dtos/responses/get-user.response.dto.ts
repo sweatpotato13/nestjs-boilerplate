@@ -1,21 +1,48 @@
+import { ApiSchema } from "@nestjs/swagger";
 import { IsNotEmpty, IsObject, IsString } from "class-validator";
 
-/**
- * Represents the response DTO for getting a user.
- */
+@ApiSchema({
+    description:
+        "Public fields of a user. Other profile data and roles are never exposed."
+})
+export class UserProfileDto {
+    /**
+     * Unique ID of the user (UUID).
+     * @example "3f1c2a9e-8b7d-4c5e-9a61-2d4b8f0e7c13"
+     */
+    readonly id!: string;
+
+    /**
+     * Display name of the user.
+     * @example "Alice"
+     */
+    readonly name!: string;
+
+    /**
+     * Email address the user signed in with.
+     * @example "alice@example.com"
+     */
+    readonly email!: string;
+}
+
+@ApiSchema({
+    description:
+        "The authenticated user's own record. Any other user is reported as not found."
+})
 export class GetUserResponseDto {
     /**
-     * The result of the operation.
+     * Result of the operation; `OK` on success.
+     * @example "OK"
      */
     @IsString({ message: "result must be a string" })
     readonly result!: string;
 
     /**
-     * The user object.
+     * The requested user.
      */
     @IsObject({ message: "user must be an object" })
     @IsNotEmpty()
-    readonly user!: { id: string; name: string; email: string };
+    readonly user!: UserProfileDto;
 
     /**
      * Creates an instance of GetUserResponseDto.
