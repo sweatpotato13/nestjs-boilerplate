@@ -1,5 +1,6 @@
 import { Controller, Get, HttpCode, HttpStatus } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
+import { HealthCheckResponseDto } from "@src/shared/dtos";
 
 @ApiTags("app")
 @Controller()
@@ -11,7 +12,7 @@ export class AppController {
      */
     @Get()
     @HttpCode(HttpStatus.OK)
-    healthCheck(): string {
-        return "ok";
+    healthCheck(): HealthCheckResponseDto {
+        return HealthCheckResponseDto.of({ status: "ok" });
     }
 }
