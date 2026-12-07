@@ -12,7 +12,7 @@ export class BaseResponseDto<T> {
     readonly data?: T;
 
     /**
-     * Message for additional context or error information; `OK` on success.
+     * Optional message for additional context or error information.
      * @example "OK"
      */
     @IsOptional()

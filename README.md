@@ -125,8 +125,10 @@ Start the app and open `http://localhost:8000/api-doc` for the
 turns both routes on or off; when it is unset or empty they are served unless
 `NODE_ENV=production`. Any other value stops the app at startup.
 
-The document is built at startup by the `@nestjs/swagger` CLI plugin, which
-reads JSDoc in controllers and `*.dto.ts` files. Write controller docs like this:
+The `@nestjs/swagger` CLI plugin reads JSDoc in controllers and `*.dto.ts` files
+during `nest build`. At startup, the app generates the OpenAPI document from
+the compiled metadata. Rebuild and restart the app to see JSDoc changes in the
+reference.
 
 ```ts
 @ApiTags("user")
@@ -146,8 +148,11 @@ export class UserController {
 ```
 
 - The first paragraph is the summary and `@remarks` is the description.
-- `@param` documents `@Param()` and `@Query()` arguments by variable name.
-  Request bodies and responses are documented in their `*.dto.ts` classes:
+- Use `@param` with the argument's variable name when `@Param()` or `@Query()`
+  takes a string literal name, such as `@Param("id")` or `@Query("limit")`.
+  Unnamed decorators produce no `@param` descriptions. Document the DTO
+  properties or use `@ApiParam()` and `@ApiQuery()` explicitly. Document
+  request bodies and responses in their `*.dto.ts` classes.
 
     ```ts
     @ApiSchema({ description: "Profile fields to update." })

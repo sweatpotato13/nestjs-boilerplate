@@ -281,7 +281,6 @@ export class UserController {
 
     /**
      * Create new user.
-     * @throws {400} The email is already registered.
      */
     @Post()
     async createUser(@Body() body: CreateUserDto) {
