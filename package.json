@@ -5,7 +5,7 @@
     "author": "Cute_Wisp",
     "private": true,
     "license": "UNLICENSED",
-    "packageManager": "pnpm@11.15.1",
+    "packageManager": "pnpm@12.26.0",
     "engines": {
         "node": "^22.23.4 || ^24.22.1 || ^26.12.1"
     },
