@@ -8,6 +8,7 @@ import {
 } from "@nestjs/common";
 import { ConfigType } from "@nestjs/config";
 import { AuthGuard } from "@nestjs/passport";
+import { ApiExcludeEndpoint, ApiTags } from "@nestjs/swagger";
 import { GoogleOauthConfig } from "@src/config";
 import { BaseResponseDto } from "@src/shared/dtos";
 import { Request } from "express";
@@ -15,6 +16,7 @@ import { Request } from "express";
 import { TokensResponseDto, UserDto } from "../domain/dtos";
 import { AuthService } from "./auth.service";
 
+@ApiTags("auth")
 @Controller("auth")
 export class AuthController {
     private googleAuthEnabled: boolean;
@@ -33,11 +35,9 @@ export class AuthController {
     }
 
     /**
-     * Handles the Google login request.
-     * This route is protected by the Google authentication guard.
-     * @returns {BaseResponseDto} The result of the login request.
-     *
-     * @tag auth
+     * Start Google login.
+     * @remarks Redirects to Google; protected by the Google authentication guard.
+     * @throws {500} Google authentication is not configured.
      */
     @Get("login/google")
     @UseGuards(AuthGuard("google"))
@@ -53,12 +53,8 @@ export class AuthController {
     /**
      * Handles the Google callback after successful authentication.
      * This route is protected by the Google authentication guard.
-     * @param {Request} req - The request object.
-     * @returns {Promise<TokensResponseDto>} The tokens response DTO.
-     *
-     * @internal
-     * @tag auth
      */
+    @ApiExcludeEndpoint()
     @Get("login/google/callback")
     @UseGuards(AuthGuard("google"))
     handleRedirect(@Req() req: Request): Promise<TokensResponseDto> {

@@ -268,8 +268,10 @@ export class UserService {
 ```typescript
 // app/{module}.controller.ts
 import { Controller, Get, Post, Body, Param, Inject } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { UserService } from "./user.service";
 
+@ApiTags("user")
 @Controller("users")
 export class UserController {
     constructor(
@@ -279,9 +281,6 @@ export class UserController {
 
     /**
      * Create new user.
-     * @param body - User creation data
-     * @returns Created user information
-     * @tag user
      */
     @Post()
     async createUser(@Body() body: CreateUserDto) {
@@ -291,8 +290,7 @@ export class UserController {
     /**
      * Get user by ID.
      * @param id - User ID
-     * @returns User information
-     * @tag user
+     * @throws {400} No user has this ID.
      */
     @Get(":id")
     async getUserById(@Param("id") id: string) {

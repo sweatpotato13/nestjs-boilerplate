@@ -6,6 +6,7 @@ if (typeof process.send !== "function") {
     (process as any).send = () => {};
 }
 
+import { parseApiDocsEnabled } from "./api-docs";
 import ElasticsearchConfig from "./modules/elasticsearch/elasticsearch";
 import JwtModuleConfig from "./modules/jwt";
 import KafkaConfg from "./modules/kafka/kafka";
@@ -36,5 +37,9 @@ export const config = {
     port: parseInt(process.env.PORT || "8000"),
     rateLimitMax: parseInt(process.env.RATE_LIMIT_MAX || "10000"),
     corsOrigins: process.env.CORS_ORIGINS || "*",
-    appSecret: process.env.APP_SECRET || "secret"
+    appSecret: process.env.APP_SECRET || "secret",
+    apiDocsEnabled: parseApiDocsEnabled(
+        process.env.API_DOCS_ENABLED,
+        process.env.NODE_ENV === "production"
+    )
 };

@@ -3,11 +3,14 @@
     "collection": "@nestjs/schematics",
     "sourceRoot": "src",
     "compilerOptions": {
-        "builder": {
-          "type": "swc",
-          "options": {
-            "swcrcPath": ".swcrc"
-          }
-        }
-      }      
+        "deleteOutDir": true,
+        "plugins": [
+            {
+                "name": "@nestjs/swagger",
+                "options": {
+                    "introspectComments": true
+                }
+            }
+        ]
+    }
 }
